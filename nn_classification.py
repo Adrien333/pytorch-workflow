@@ -24,8 +24,8 @@ plt.scatter(
 )
 #plt.show()
 
-X = torch.from_numpy(X)
-y = torch.from_numpy(y)
+X = torch.from_numpy(X).type(torch.float32)
+y = torch.from_numpy(y).type(torch.float32)
 
 X_train, X_test, y_train, y_test = train_test_split(
     X, 
@@ -46,3 +46,28 @@ class circle_model(nn.Module):
 
 model2 = circle_model().to(device)
 
+loss_fn= nn.BCEWithLogitsLoss()
+
+optimizer= torch.optim.SGD(params=model2.parameters(), lr=0.01)
+
+def accuracy_fn(y_true, y_pred):
+    correct=torch.eq(y_true, y_pred).sum().item()
+    accuracy=correct/len(y_true)*100
+    return accuracy
+
+epochs=200
+
+#LOOP THROUGH THE DATA
+for epoch in range(epochs):
+   model2.train() # model on training mode
+   y_pred= model2(X_train)
+   loss = loss_fn(y_pred, y_train)
+   optimizer.zero_grad()
+   loss.backward()
+   optimizer.step()
+
+   if epoch % 10 == 0:
+    print(model2.state_dict())
+    print(f"Loss : {loss}")
+
+   model2.eval()
